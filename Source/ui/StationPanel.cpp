@@ -145,6 +145,23 @@ StationPanel::StationPanel (StageEngine& e, PluginCatalog& c, int i)
         sl->updateText();   // applica i nomi delle note impostati dopo setRange
     refreshPluginMenus();
     startTimerHz (15);
+
+    // nomi per VoiceOver: le etichette sono disegnate a parte, quindi il nome va dato qui
+    const auto n = " postazione " + juce::String (index + 1);
+    volume.setTitle ("Volume" + n);
+    transpose.setTitle (juce::String::fromUTF8 ("Trasposizione") + n);
+    lowNote.setTitle (juce::String::fromUTF8 ("Nota più bassa") + n);
+    highNote.setTitle (juce::String::fromUTF8 ("Nota più alta") + n);
+    gamma.setTitle ("Gamma della dinamica" + n);
+    curveMenu.setTitle ("Curva della dinamica" + n);
+    for (int s = 0; s < numSlots; ++s)
+    {
+        const auto slot = (s == 0 ? juce::String ("Strumento") : "Effetto " + juce::String (s)) + n;
+        slotMenus[(size_t) s].setTitle (slot);
+        openButtons[(size_t) s].setTitle ("Apri " + slot.toLowerCase());
+    }
+    for (auto* b : { &assignButton, &muteButton, &faderButton, &lockButton })
+        b->setTitle (b->getButtonText() + n);
 }
 
 StationPanel::~StationPanel()

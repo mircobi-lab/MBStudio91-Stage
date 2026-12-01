@@ -1,5 +1,6 @@
 #include "StageLookAndFeel.h"
 #include "BinaryData.h"
+#include "StageAccess.h"
 
 const juce::Colour StageLookAndFeel::panicRed { 0xffd8261c };
 const juce::Colour StageLookAndFeel::ledGreen { 0xff3ddc4a };
@@ -33,7 +34,7 @@ juce::Typeface::Ptr StageLookAndFeel::getTypefaceForFont (const juce::Font& f)
 
 juce::Font StageLookAndFeel::titleFont (float height)
 {
-    return juce::Font (juce::FontOptions (height));
+    return juce::Font (juce::FontOptions (juce::jmax (minTextHeight, height)));
 }
 
 void StageLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height,
@@ -102,6 +103,10 @@ void StageLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int wi
     // Linea dell'indicatore
     g.setColour (live ? juce::Colour (0xfff3f3f1) : juce::Colour (0xff6a6c70));
     g.drawLine ({ pointAt (angle, capR - 1.5f), pointAt (angle, capR * 0.40f) }, 2.2f);
+
+    if (stage::showsFocus (slider))
+        stage::paintFocusRing (g, juce::Rectangle<float> (outer * 2.0f + 4.0f, outer * 2.0f + 4.0f).withCentre (centre)
+                                      .getIntersection (slider.getLocalBounds().toFloat()), outer + 2.0f);
 }
 
 //==============================================================================
@@ -180,4 +185,46 @@ void MBStudioBrand::paintDebossed (juce::Graphics& g, juce::Rectangle<int> area)
     drawMark (g, light,  markArea.translated (0, 1), 1.0f);
     drawMark (g, shadow, markArea.translated (0, -1), 1.0f);
     drawMark (g, body,   markArea, 0.55f);
+}
+
+void StageLookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& b, const juce::Colour& bg,
+                                             bool over, bool down)
+{
+    juce::LookAndFeel_V4::drawButtonBackground (g, b, bg, over, down);
+    if (stage::showsFocus (b))
+        stage::paintFocusRing (g, b.getLocalBounds().toFloat(), 4.0f);
+}
+
+void StageLookAndFeel::drawLinearSlider (juce::Graphics& g, int x, int y, int w, int h, float pos, float minPos,
+                                         float maxPos, juce::Slider::SliderStyle style, juce::Slider& s)
+{
+    juce::LookAndFeel_V4::drawLinearSlider (g, x, y, w, h, pos, minPos, maxPos, style, s);
+    if (stage::showsFocus (s))
+        stage::paintFocusRing (g, s.getLocalBounds().toFloat(), 3.0f);
+}
+
+void StageLookAndFeel::drawComboBox (juce::Graphics& g, int w, int h, bool down, int bx, int by, int bw, int bh,
+                                     juce::ComboBox& box)
+{
+    juce::LookAndFeel_V4::drawComboBox (g, w, h, down, bx, by, bw, bh, box);
+    if (stage::showsFocus (box))
+        stage::paintFocusRing (g, { 0.0f, 0.0f, (float) w, (float) h }, 3.0f);
+}
+
+juce::Font StageLookAndFeel::getTextButtonFont (juce::TextButton& b, int h)
+{
+    auto f = juce::LookAndFeel_V4::getTextButtonFont (b, h);
+    return f.withHeight (juce::jmax (minTextHeight, f.getHeight()));
+}
+
+juce::Font StageLookAndFeel::getLabelFont (juce::Label& l)
+{
+    auto f = juce::LookAndFeel_V4::getLabelFont (l);
+    return f.withHeight (juce::jmax (minTextHeight, f.getHeight()));
+}
+
+juce::Font StageLookAndFeel::getComboBoxFont (juce::ComboBox& box)
+{
+    auto f = juce::LookAndFeel_V4::getComboBoxFont (box);
+    return f.withHeight (juce::jmax (minTextHeight, f.getHeight()));
 }
