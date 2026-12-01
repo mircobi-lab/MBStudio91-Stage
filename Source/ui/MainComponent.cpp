@@ -1,4 +1,5 @@
 #include "MainComponent.h"
+#include "StageAccess.h"
 #include "StageLookAndFeel.h"
 #include "settings/AppPaths.h"
 
@@ -63,6 +64,10 @@ MainComponent::MainComponent (StageEngine& e, PluginCatalog& c, PatchManager& pm
 
     setSize (1600, 900);
     startTimerHz (4);
+
+    bpm.setTitle ("Tempo BPM");
+    clockMenu.setTitle ("Sorgente del clock");
+    stage::makeAccessible (*this);   // regole Apple: Tab e VoiceOver su tutti i controlli
 }
 
 MainComponent::~MainComponent()

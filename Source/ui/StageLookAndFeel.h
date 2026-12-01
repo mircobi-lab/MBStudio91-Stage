@@ -20,6 +20,17 @@ public:
     void drawRotarySlider (juce::Graphics&, int x, int y, int width, int height, float sliderPos,
                            float rotaryStartAngle, float rotaryEndAngle, juce::Slider&) override;
 
+    // Regole Apple: anello LED blu sul controllo che ha il fuoco da tastiera, testo mai sotto i 10 pt
+    // (Bebas Neue alto 12 in JUCE = 10 pt sul Mac).
+    void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool, bool) override;
+    void drawLinearSlider (juce::Graphics&, int, int, int, int, float, float, float,
+                           juce::Slider::SliderStyle, juce::Slider&) override;
+    void drawComboBox (juce::Graphics&, int, int, bool, int, int, int, int, juce::ComboBox&) override;
+    juce::Font getTextButtonFont (juce::TextButton&, int buttonHeight) override;
+    juce::Font getLabelFont (juce::Label&) override;
+    juce::Font getComboBoxFont (juce::ComboBox&) override;
+    static constexpr float minTextHeight = 12.0f;
+
 private:
     juce::Typeface::Ptr bebas;
 };

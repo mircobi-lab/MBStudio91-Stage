@@ -23,10 +23,10 @@ public:
     void resized() override;
 
     void startInitialScanIfNeeded (bool listFileExisted);
+    void showAudioSettings();   // anche dal menu Settings... del Mac
 
 private:
     void timerCallback() override;
-    void showAudioSettings();
     void startScan();
     void showScanMenu();
     void showPluginChooser();

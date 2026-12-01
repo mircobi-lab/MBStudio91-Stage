@@ -9,6 +9,7 @@
 #include "settings/AppPaths.h"
 #include "ui/MainComponent.h"
 #include "ui/StageLookAndFeel.h"
+#include "ui/StageAccess.h"
 
 class StageApplication final : public juce::JUCEApplication
 {
@@ -79,12 +80,17 @@ public:
         mainWindow = std::make_unique<MainWindow> (getApplicationName(), std::move (content));
         contentPtr->startInitialScanIfNeeded (listExisted);
 
+        // regole Apple: barra dei menu standard del Mac, Settings... apre le impostazioni audio
+        stage::installMacMenu ([contentPtr] { contentPtr->showAudioSettings(); },
+                               "https://github.com/mircobi-lab/MBStudio91-Stage#readme");
+
         if (libraryWarning.isNotEmpty())
             juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "Libreria delle patch", libraryWarning);
     }
 
     void shutdown() override
     {
+        stage::removeMacMenu();   // prima della finestra: il menu richiama MainComponent
         mainWindow = nullptr;   // chiude prima le finestre dei plugin
         coordinator = nullptr;
         launchpad = nullptr;

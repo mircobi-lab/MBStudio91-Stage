@@ -90,7 +90,13 @@ target_sources(MBStudio91Stage PRIVATE
     Source/ui/PluginChooser.cpp
     Source/ui/PatchPanel.cpp
     Source/ui/StageLookAndFeel.cpp
+    Source/ui/StageAccess.cpp
     ${STAGE_CORE_SOURCES})
+
+if(APPLE)
+    # barra dei menu del Mac (regole Apple)
+    target_sources(MBStudio91Stage PRIVATE Source/ui/StageAccess_mac.mm)
+endif()
 
 target_include_directories(MBStudio91Stage PRIVATE Source)
 target_compile_definitions(MBStudio91Stage PRIVATE ${STAGE_DEFINITIONS})
