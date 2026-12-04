@@ -9,6 +9,8 @@ namespace stage
 // il fuoco, cosi' l'anello LED blu lo vede solo chi usa la tastiera. Ai controlli senza nome per
 // VoiceOver da' il testo del pulsante o il tooltip.
 void makeAccessible (juce::Component& root);
+// Maiuscole giuste anche per le lettere accentate (usare al posto di String::toUpperCase).
+juce::String upper (const juce::String&);
 
 // Anello di fuoco da tastiera: bordo LED blu da 2 px dentro r.
 void paintFocusRing (juce::Graphics&, juce::Rectangle<float> r, float radius);

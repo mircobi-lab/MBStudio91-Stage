@@ -70,3 +70,27 @@ void installMacMenu (std::function<void()>, const juce::String&) {}
 void removeMacMenu() {}
 #endif
 }
+
+namespace stage
+{
+// Maiuscole che funzionano anche con le lettere accentate: towupper della libreria C, che JUCE usa per
+// toUpperCase, con la lingua "C" lascia minuscole à è é ì ò ù. I font del kit hanno tutte le maiuscole
+// accentate (À È É Ì Ò Ù), quindi si scrive VELOCITÀ e non VELOCITà o VELOCITA'.
+juce::String upper (const juce::String& s)
+{
+    juce::String out;
+    out.preallocateBytes (s.getNumBytesAsUTF8() + 4);
+    for (auto p = s.getCharPointer(); ! p.isEmpty();)
+    {
+        const auto c = p.getAndAdvance();
+        auto u = juce::CharacterFunctions::toUpperCase (c);
+        if (u == c)
+        {
+            if (c >= 0xe0 && c <= 0xfe && c != 0xf7) u = c - 0x20;   // à..þ -> À..Þ (Latin-1)
+            else if (c == 0xff)                       u = 0x178;      // ÿ -> Ÿ
+        }
+        out << juce::String::charToString (u);
+    }
+    return out;
+}
+}

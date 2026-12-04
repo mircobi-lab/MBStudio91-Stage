@@ -1,6 +1,7 @@
 #include "PatchPanel.h"
 #include "StageLookAndFeel.h"
 
+#include "ui/StageAccess.h"
 namespace
 {
     const juce::Colour padEmpty  { 0xff161616 };
@@ -125,7 +126,7 @@ void PatchPanel::paint (juce::Graphics& g)
         if (p.has_value())
         {
             g.setColour (c == padEmpty ? juce::Colours::white : juce::Colours::black);
-            g.drawFittedText (p->name.toUpperCase(), r.reduced (2.0f).toNearestInt(), juce::Justification::centred, 2, 0.7f);
+            g.drawFittedText (stage::upper (p->name), r.reduced (2.0f).toNearestInt(), juce::Justification::centred, 2, 0.7f);
         }
     }
 }
@@ -158,7 +159,7 @@ void PatchPanel::timerCallback()
     juce::String name = "NESSUNA PATCH";
     if (const auto& p = library.get (patches.activePatchBank(), patches.activePatch()))
         name = bankLetter (patches.activePatchBank()) + "-" + juce::String (patches.activePatch() + 1).paddedLeft ('0', 2)
-             + "  " + p->name.toUpperCase() + (patches.isModified() ? "  *" : "");
+             + "  " + stage::upper (p->name) + (patches.isModified() ? "  *" : "");
     if (patches.isLoading())
         name = "CARICO...";
     nameLabel.setText (name, juce::dontSendNotification);
