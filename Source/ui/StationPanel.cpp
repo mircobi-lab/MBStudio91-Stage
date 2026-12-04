@@ -1,6 +1,7 @@
 #include "StationPanel.h"
 #include "StageLookAndFeel.h"
 
+#include "ui/StageAccess.h"
 namespace
 {
     juce::String noteName (double v) { return juce::MidiMessage::getMidiNoteName ((int) v, true, true, 3); }
@@ -420,7 +421,7 @@ void StationPanel::timerCallback()
     const auto a = engine.keyboards().assignmentFor (index);
     const bool connected = engine.isStationDeviceConnected (index);
     title.setText (stationLabel(), juce::dontSendNotification);
-    deviceLabel.setText (a.has_value() ? a->deviceName.toUpperCase() : "NESSUNA TASTIERA", juce::dontSendNotification);
+    deviceLabel.setText (a.has_value() ? stage::upper (a->deviceName) : "NESSUNA TASTIERA", juce::dontSendNotification);
     deviceLabel.setColour (juce::Label::textColourId, connected || ! a.has_value() ? juce::Colour (0xff9b9da2)
                                                                                     : juce::Colour (0xff55575a));
 
