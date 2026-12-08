@@ -45,6 +45,7 @@ set(STAGE_CORE_SOURCES
     Source/push2/Push2Protocol.cpp
     Source/push2/Push2Display.cpp
     Source/push2/Push2SurfaceScreen.cpp
+    Source/push2/Push2Intro.cpp
     Source/plugins/PluginCatalog.cpp
     Source/plugins/ScannerProcess.cpp
 )
@@ -81,7 +82,8 @@ juce_add_gui_app(MBStudio91Stage
 
 juce_add_binary_data(StageAssets SOURCES
     Assets/Fonts/BebasNeue-Regular.ttf
-    Assets/brand/mbstudio91_wordmark.png)
+    Assets/brand/mbstudio91_wordmark.png
+    Assets/brand/mbstudio91-logo.png)
 
 target_sources(MBStudio91Stage PRIVATE
     Source/Main.cpp
@@ -119,6 +121,7 @@ target_sources(StageTests PRIVATE
 target_include_directories(StageTests PRIVATE Source Tests)
 target_compile_definitions(StageTests PRIVATE ${STAGE_DEFINITIONS} JUCE_MODAL_LOOPS_PERMITTED=1)
 target_link_libraries(StageTests PRIVATE
+    StageAssets
     usb-1.0
     ${STAGE_MODULES}
     juce::juce_recommended_config_flags

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <juce_audio_devices/juce_audio_devices.h>
+#include <array>
+#include <atomic>
 #include <optional>
 #include "ControlSurface.h"
 #include "Push2Mapping.h"
@@ -40,12 +42,18 @@ public:
     void handleAction (SurfaceAction, juce::uint32 nowMs);
     void tick (juce::uint32 nowMs);
 
+    // Animazione d'avvio (logo MBStudio91, triangoli, pad in blu) finche' non si preme un pad
+    bool isIntroRunning() const { return introRunning.load(); }
+    void startIntro();
+    void endIntro();
+
 private:
     void timerCallback() override;
     void handleIncomingMidiMessage (juce::MidiInput*, const juce::MidiMessage&) override;
     void reconnect();
     void send (const std::vector<juce::MidiMessage>&);
     void restorePalette();
+    void tickIntro();
 
     std::unique_ptr<juce::MidiInput> input;
     std::unique_ptr<juce::MidiOutput> output;
@@ -58,6 +66,12 @@ private:
     std::vector<juce::MidiMessage> originalPalette;   // voci lette dal Push, per rimetterle
     juce::String portName;
     bool useUserPort = true;
+
+    std::atomic<bool> introRunning { false };
+    double introStart = 0;
+    bool introPaletteSet = false;
+    juce::Image logo;
+    std::array<int, 128> introSent {};
 
     juce::uint32 panicPressedAt = 0;
     bool panicPressed = false, panicFired = false;
