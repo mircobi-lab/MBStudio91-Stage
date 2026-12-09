@@ -79,8 +79,20 @@ jobs:
           name: MBStudio91-Stage-macOS-Intel
           path: MBStudio91-Stage-macOS-Intel.zip
 
-      - name: Release (solo sui tag v*)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Pubblica in Releases (main)
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v0.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          name: MBStudio91 Stage 0.1.${{ github.run_number }}
+          body: |
+            Compilato automaticamente da GitHub dal commit ${{ github.sha }}.
+
+            - MBStudio91-Stage-macOS-Intel.zip: app per Mac Intel, va in Applicazioni.
+              Non è firmata da Apple: se macOS la blocca, nel Terminale
+              `xattr -dr com.apple.quarantine "/Applications/MBStudio91 Stage.app"`
+
+            Il link "latest/download" porta sempre all'ultima versione; le Release, a differenza degli Artifacts di Actions, non scadono.
           files: MBStudio91-Stage-macOS-Intel.zip
