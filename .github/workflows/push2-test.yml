@@ -21,6 +21,8 @@ jobs:
   app:
     name: App (macOS Intel x86_64)
     runs-on: macos-15-intel
+    env:
+      FIRMA: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/push2-test-v')) && secrets.MACOS_CERT_P12 != '' && secrets.APPLE_APP_PASSWORD != '' && secrets.APPLE_TEAM_ID != '' }}
     defaults:
       run:
         working-directory: tools/push2-test
@@ -65,6 +67,17 @@ jobs:
             echo "$NAME: $(basename "$ICNS"), $(/usr/libexec/PlistBuddy -c "Print :CFBundleIconFile" "$APP/Contents/Info.plist")"
           done
 
+      - name: Firma Developer ID e notarizzazione Apple
+        if: env.FIRMA == 'true'
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          cd "."
+          bash "$GITHUB_WORKSPACE/.github/firma-mac.sh" "MBStudio91-Push2-Test" "fun.mbstudio91.push2test" "0.1.${{ github.run_number }}" "build/MBStudio91Push2Test_artefacts/Release/MBStudio91 Push2 Test.app" "build/MBStudio91Push2Viewer_artefacts/Release/MBStudio91 Push2 Viewer.app"
       - name: Crea lo zip con tutte e due le app
         run: |
           mkdir -p "$RUNNER_TEMP/pacchetto"
@@ -72,14 +85,19 @@ jobs:
           cp -R "build/MBStudio91Push2Viewer_artefacts/Release/MBStudio91 Push2 Viewer.app" "$RUNNER_TEMP/pacchetto/"
           cp README.md "$RUNNER_TEMP/pacchetto/LEGGIMI.md"
           ditto -c -k --keepParent "$RUNNER_TEMP/pacchetto" "$GITHUB_WORKSPACE/MBStudio91-Push2-Test-macOS-Intel.zip"
+          if [ -f MBStudio91-Push2-Test-mac.pkg ]; then cp MBStudio91-Push2-Test-mac.pkg "$GITHUB_WORKSPACE/"; fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: MBStudio91-Push2-Test-macOS-Intel
-          path: MBStudio91-Push2-Test-macOS-Intel.zip
+          path: |
+            MBStudio91-Push2-Test-macOS-Intel.zip
+            MBStudio91-Push2-Test-mac.pkg
 
       - name: Release (solo sui tag push2-test-v*)
         if: startsWith(github.ref, 'refs/tags/push2-test-v')
         uses: softprops/action-gh-release@v2
         with:
-          files: MBStudio91-Push2-Test-macOS-Intel.zip
+          files: |
+            MBStudio91-Push2-Test-macOS-Intel.zip
+            MBStudio91-Push2-Test-mac.pkg
